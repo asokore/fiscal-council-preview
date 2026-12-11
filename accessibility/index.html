@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="../assets/img/seal-180.png">
 <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=2026-12-10q">
+<link rel="stylesheet" href="../assets/site.css?v=2026-12-11a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -52,11 +52,11 @@
   <section aria-labelledby="built">
     <h2 id="built">How the site is built</h2>
     <ul class="plain">
-      <li>Every page works without JavaScript. The only script shows a chart point's value when you hover over it or tap it, and on a phone opens the debt and growth charts at their latest figures. Without it, those charts open at their earliest figures.</li>
+      <li>Every page works without JavaScript. The only script is on the statement page. It shows a chart value when you hover over or tap a point and lights the matching row of the data table. With a chart selected, the arrow keys step through its values, and a screen reader reads each one out. On a phone the script opens the debt and growth charts at their latest figures. Without it, those charts open at their earliest figures.</li>
       <li>Every chart has a data table beneath it that holds the same figures, and Public Statement No. 1 has a downloadable data file. Keyboard and screen-reader users get the figures from these tables.</li>
       <li>Text, controls and chart marks meet the WCAG contrast ratios in both the light and the dark colour scheme. The site follows the colour scheme set on your device.</li>
       <li>Pages use real headings and landmarks, and a "Skip to main content" link is the first item on every page.</li>
-      <li>Nothing on the site moves on its own, and the short hover transitions are switched off if your device asks for reduced motion.</li>
+      <li>Each chart draws in once, briefly, when it first scrolls into view. That draw-in and the short hover transitions are switched off if your device asks for reduced motion. Nothing else on the site moves.</li>
       <li>Pages reflow to a single column on narrow screens, down to 320 pixels wide. On a phone, wide tables and charts scroll sideways inside their own box, with a note saying so.</li>
       <li>Fonts are served from this site. With your browser's zoom, pages can be enlarged to 200 per cent without loss of content.</li>
     </ul>

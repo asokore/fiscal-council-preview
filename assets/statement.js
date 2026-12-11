@@ -8,7 +8,9 @@
       The motion itself is in site.css. Without this script every chart shows in full.
    4. On narrow screens a time-series chart marked data-latest-right that scrolls sideways opens
       at its right-hand end, where the latest figures are.
-   The tip is hidden from screen readers, which get the same figures from the data table. */
+   5. A data table that fits its box is taken out of the Tab order, since there is nothing to scroll.
+   The tip is hidden from screen readers. They get the same figures from the data table, and a value
+   picked with the arrow keys is also read out from a hidden live region. */
 (function () {
   "use strict";
 
@@ -23,6 +25,18 @@
   openAtLatest();
   if (document.readyState !== "complete") window.addEventListener("load", openAtLatest);
 
+  // Keep a table box in the Tab order only while it has something to scroll.
+  var wraps = document.querySelectorAll(".tablewrap[tabindex]");
+  function tabStops() {
+    Array.prototype.forEach.call(wraps, function (w) {
+      if (w.scrollWidth > w.clientWidth) w.setAttribute("tabindex", "0");
+      else if (w !== document.activeElement) w.removeAttribute("tabindex");
+    });
+  }
+  tabStops();
+  window.addEventListener("load", tabStops);
+  window.addEventListener("resize", tabStops);
+
   var figs = document.querySelectorAll("figure.chart");
   if (!figs.length) return;
 
@@ -33,22 +47,29 @@
     // can never be left faded.
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var fig = en.target;
+        var fig = en.target.closest("figure.chart");
         if (!fig.classList.contains("pending")) {
-          if (en.isIntersecting) seen.unobserve(fig);
+          if (en.isIntersecting) seen.unobserve(en.target);
           else fig.classList.add("pending");
           return;
         }
         if (!en.isIntersecting) return;
-        seen.unobserve(fig);
+        seen.unobserve(en.target);
         fig.classList.add("in");
         window.setTimeout(function () {
           fig.classList.remove("pending");
           fig.classList.remove("in");
         }, 1600);
       });
-    }, { threshold: 0.35 });
-    Array.prototype.forEach.call(figs, function (fig) { seen.observe(fig); });
+    }, { threshold: 0, rootMargin: "0px 0px -15% 0px" });
+    Array.prototype.forEach.call(figs, function (fig) {
+      var art = fig.querySelector("svg");
+      if (art) seen.observe(art);
+      fig.addEventListener("focusin", function () {
+        fig.classList.remove("pending");
+        fig.classList.remove("in");
+      });
+    });
   }
 
   var tip = document.getElementById("tip");
@@ -91,6 +112,19 @@
     var rows = fig.querySelectorAll(".chartdata tbody tr");
     if (!svg || !marks.length) return;
     var cur = -1;
+    var said = null;
+    if (box && fig.id) {
+      var hint = document.createElement("span");
+      hint.className = "vh";
+      hint.id = fig.id + "-hint";
+      hint.textContent = "Use the arrow keys to read each value.";
+      box.appendChild(hint);
+      box.setAttribute("aria-describedby", hint.id);
+      said = document.createElement("p");
+      said.className = "vh";
+      said.setAttribute("aria-live", "polite");
+      fig.appendChild(said);
+    }
 
     function rowName(row) {
       var th = row.querySelector("th");
@@ -127,6 +161,7 @@
       });
       tip.textContent = el.getAttribute("data-tip");
       if (x === undefined) {
+        if (said) said.textContent = el.getAttribute("data-tip");
         var c = centre(el);
         x = c.x;
         y = c.y;

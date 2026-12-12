@@ -42,19 +42,16 @@
 
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!still && "IntersectionObserver" in window) {
-    // A chart is faded only after the browser has reported it off screen, and is drawn in when it
-    // arrives. One already in view, or one the browser never reports, stays as it is, so a chart
-    // can never be left faded.
+    // Every chart starts finished. Only once the browser confirms a chart is on screen is it reset
+    // and drawn in, in one step with no frame wait, so a report that never comes, or a hidden tab,
+    // leaves the finished chart showing.
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var fig = en.target.closest("figure.chart");
-        if (!fig.classList.contains("pending")) {
-          if (en.isIntersecting) seen.unobserve(en.target);
-          else fig.classList.add("pending");
-          return;
-        }
         if (!en.isIntersecting) return;
         seen.unobserve(en.target);
+        var fig = en.target.closest("figure.chart");
+        fig.classList.add("pending");
+        fig.getBoundingClientRect(); // lay out the reset before the draw-in starts
         fig.classList.add("in");
         window.setTimeout(function () {
           fig.classList.remove("pending");
